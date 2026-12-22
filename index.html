@@ -70,32 +70,32 @@
       { x: PITCH.x + 620, y: PITCH.y + 340, radius: 14, color: "#ef4444" }
     ];
 
-      const GAME_STATUS = {
-        TITLE: "TITLE",
-        PLAYING: "PLAYING",
-        LEVEL_COMPLETE: "LEVEL_COMPLETE",
-        WIN: "WIN",
-        LOSS: "LOSS"
-      };
+    const GAME_STATUS = {
+      TITLE: "TITLE",
+      PLAYING: "PLAYING",
+      LEVEL_COMPLETE: "LEVEL_COMPLETE",
+      WIN: "WIN",
+      LOSS: "LOSS"
+    };
 
-      const MAX_LEVEL = 3;
-      const LEVEL_TIME_LIMIT = 15;
+    const MAX_LEVEL = 3;
+    const LEVEL_TIME_LIMIT = 15;
 
-      const gameState = {
-        level: 1,
-        score: 0,
-        timer: LEVEL_TIME_LIMIT,
-        retries: 3,
+    const gameState = {
+      level: 1,
+      score: 0,
+      timer: LEVEL_TIME_LIMIT,
+      retries: 3,
       status: GAME_STATUS.TITLE
-      };
+    };
 
-      function resizeCanvas() {
-        const scale = Math.min(
-          window.innerWidth / LOGICAL_WIDTH,
-          window.innerHeight / LOGICAL_HEIGHT
-        );
-    canvas.style.width = `${Math.floor(LOGICAL_WIDTH * scale)}px`;
-    canvas.style.height = `${Math.floor(LOGICAL_HEIGHT * scale)}px`;
+    function resizeCanvas() {
+      const scale = Math.min(
+        window.innerWidth / LOGICAL_WIDTH,
+        window.innerHeight / LOGICAL_HEIGHT
+      );
+      canvas.style.width = `${Math.floor(LOGICAL_WIDTH * scale)}px`;
+      canvas.style.height = `${Math.floor(LOGICAL_HEIGHT * scale)}px`;
     }
 
     function drawHUD() {
@@ -379,7 +379,7 @@
       ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
       drawHUD();
       drawPitch();
-      drawEntity(player, "P");
+      drawPlayerSprite(player);
       defenders.forEach((def, idx) => drawEntity(def, `D${idx + 1}`));
 
       if (gameState.status === GAME_STATUS.TITLE) {
