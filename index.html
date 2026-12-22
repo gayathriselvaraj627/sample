@@ -124,52 +124,83 @@
     }
 
     function drawPitch() {
-      // Outer turf
-      ctx.fillStyle = "#166534";
-      ctx.fillRect(PITCH.x, PITCH.y, PITCH.width, PITCH.height);
+      const { x, y, width, height, startZoneWidth, endZoneWidth } = PITCH;
+      const playX = x + startZoneWidth;
+      const playW = width - startZoneWidth - endZoneWidth;
+      const midX = playX + playW / 2;
+      const midY = y + height / 2;
 
-      // Start zone (left)
-      ctx.fillStyle = "#1e3a8a";
-      ctx.fillRect(PITCH.x, PITCH.y, PITCH.startZoneWidth, PITCH.height);
-
-      // End zone (right)
-      ctx.fillStyle = "#b45309";
-      ctx.fillRect(
-        PITCH.x + PITCH.width - PITCH.endZoneWidth,
-        PITCH.y,
-        PITCH.endZoneWidth,
-        PITCH.height
-      );
-
-      // Yard lines
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-      ctx.lineWidth = 2;
-      const playableWidth = PITCH.width - PITCH.startZoneWidth - PITCH.endZoneWidth;
-      const segments = 6;
-      for (let i = 0; i <= segments; i++) {
-        const lineX = PITCH.x + PITCH.startZoneWidth + (playableWidth / segments) * i;
-        ctx.beginPath();
-        ctx.moveTo(lineX, PITCH.y);
-        ctx.lineTo(lineX, PITCH.y + PITCH.height);
-        ctx.stroke();
+      // Alternating grass stripes
+      const stripeCount = 10;
+      const stripeW = width / stripeCount;
+      for (let i = 0; i < stripeCount; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#166534" : "#15803d";
+        ctx.fillRect(x + i * stripeW, y, stripeW + 0.5, height);
       }
 
-      // Pitch border
+      // In-goal areas with consistent side/scoring cues
+      // Player's side (cool blue, matching player color)
+      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.fillRect(x, y, startZoneWidth, height);
+
+      // Scoring area (warm gold/amber)
+      ctx.fillStyle = "rgba(251, 191, 36, 0.25)";
+      ctx.fillRect(x + width - endZoneWidth, y, endZoneWidth, height);
+
+      // Try lines (solid)
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.5;
+      [playX, playX + playW].forEach((lx) => {
+        ctx.beginPath();
+        ctx.moveTo(lx, y);
+        ctx.lineTo(lx, y + height);
+        ctx.stroke();
+      });
+
+      // Subtle 22-metre lines
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      [playX + playW * 0.22, playX + playW * 0.78].forEach((lx) => {
+        ctx.beginPath();
+        ctx.moveTo(lx, y);
+        ctx.lineTo(lx, y + height);
+        ctx.stroke();
+      });
+
+      // Halfway line & center spot
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(midX, y);
+      ctx.lineTo(midX, y + height);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(midX, midY, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.fill();
+
+      // Outer pitch boundaries (touchlines & dead-ball lines)
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 3;
-      ctx.strokeRect(PITCH.x, PITCH.y, PITCH.width, PITCH.height);
+      ctx.strokeRect(x, y, width, height);
 
-      // Zone labels
-      ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-      ctx.font = "bold 14px system-ui, sans-serif";
+      // Goalposts (H-shape markers on try lines)
+      ctx.fillStyle = "#f8fafc";
+      const postSpread = 22;
+      [playX, playX + playW].forEach((gx) => {
+        ctx.fillRect(gx - 2, midY - postSpread, 4, 4);
+        ctx.fillRect(gx - 2, midY + postSpread - 4, 4, 4);
+      });
+
+      // Zone labels with consistent color cues
+      ctx.font = "bold 13px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("START", PITCH.x + PITCH.startZoneWidth / 2, PITCH.y + 20);
-      ctx.fillText(
-        "END ZONE",
-        PITCH.x + PITCH.width - PITCH.endZoneWidth / 2,
-        PITCH.y + 20
-      );
+      ctx.fillStyle = "#7dd3fc";
+      ctx.fillText("START", x + startZoneWidth / 2, y + 18);
+      ctx.fillStyle = "#fcd34d";
+      ctx.fillText("TRY ZONE", x + width - endZoneWidth / 2, y + 18);
     }
 
     function drawEntity(entity, label) {
