@@ -455,12 +455,14 @@
         gameState.level = level;
         gameState.timer = LEVEL_TIME_LIMIT;
         gameState.status = GAME_STATUS.PLAYING;
+        gameState.lastOutcome = "";
         resetPositions();
       }
 
       function completeLevel() {
         const timeBonus = Math.ceil(gameState.timer) * 10;
         gameState.score += 100 + timeBonus;
+        gameState.lastOutcome = "TRY SCORED!";
         if (gameState.level >= MAX_LEVEL) {
           gameState.status = GAME_STATUS.WIN;
         } else {
@@ -468,7 +470,8 @@
         }
       }
 
-      function failAttempt() {
+      function failAttempt(reason) {
+        gameState.lastOutcome = reason || "TACKLED!";
         if (gameState.retries > 1) {
           gameState.retries -= 1;
           gameState.timer = LEVEL_TIME_LIMIT;
@@ -535,7 +538,7 @@
 
         gameState.timer = Math.max(0, gameState.timer - dt);
         if (gameState.timer === 0) {
-          failAttempt();
+          failAttempt("TIME UP!");
           return;
         }
 
