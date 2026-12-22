@@ -88,7 +88,7 @@
       LOSS: "LOSS"
     };
 
-    const MAX_LEVEL = 3;
+    const MAX_LEVEL = 2;
     const LEVEL_TIME_LIMIT = 15;
 
     const gameState = {
@@ -566,390 +566,390 @@
       ctx.restore();
     }
 
-      const OVERLAY_BUTTONS = {
-        replay: { x: LOGICAL_WIDTH / 2 - 190, y: LOGICAL_HEIGHT / 2 + 44, w: 175, h: 42, label: "REPLAY LEVEL" },
-        restart: { x: LOGICAL_WIDTH / 2 + 15, y: LOGICAL_HEIGHT / 2 + 44, w: 175, h: 42, label: "RESTART GAME" }
+    const OVERLAY_BUTTONS = {
+      replay: { x: LOGICAL_WIDTH / 2 - 190, y: LOGICAL_HEIGHT / 2 + 44, w: 175, h: 42, label: "REPLAY LEVEL" },
+      restart: { x: LOGICAL_WIDTH / 2 + 15, y: LOGICAL_HEIGHT / 2 + 44, w: 175, h: 42, label: "RESTART GAME" }
+    };
+
+    function drawOverlay(title, subtitle, prompt, showButtons = false) {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillRect(0, HUD_HEIGHT, LOGICAL_WIDTH, LOGICAL_HEIGHT - HUD_HEIGHT);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 40px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 44);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "20px system-ui, sans-serif";
+      ctx.fillText(subtitle, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 2);
+
+      if (showButtons) {
+        [
+          { btn: OVERLAY_BUTTONS.replay, bg: "#0284c7", border: "#7dd3fc" },
+          { btn: OVERLAY_BUTTONS.restart, bg: "#b45309", border: "#fcd34d" }
+        ].forEach(({ btn, bg, border }) => {
+          ctx.fillStyle = bg;
+          ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = border;
+          ctx.strokeRect(btn.x, btn.y, btn.w, btn.h);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 14px system-ui, sans-serif";
+          ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2);
+        });
+      } else {
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 18px system-ui, sans-serif";
+        ctx.fillText(prompt, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 58);
+      }
+    }
+
+    function resetPositions() {
+      player.x = PITCH.x + PITCH.startZoneWidth / 2;
+      player.y = PITCH.y + PITCH.height / 2;
+      player.angle = 0;
+      player.hasBall = true;
+      gameState.routeStep = 1;
+      gameState.routeCommitted = false;
+      gameState.waypointIndex = 1;
+      gameState.bonusCollected = false;
+    }
+
+    function resetEntities() {
+      hazards[0].y = PITCH.y + 150;
+      hazards[0].dir = 1;
+      hazards[1].y = PITCH.y + 290;
+      hazards[1].dir = -1;
+    }
+
+    function startGame() {
+      gameState.level = 1;
+      gameState.score = 0;
+      gameState.levelStartScore = 0;
+      gameState.retries = 3;
+      startLevel(1);
+    }
+
+    function replayCurrentLevel() {
+      gameState.score = gameState.levelStartScore;
+      gameState.retries = 3;
+      startLevel(gameState.level);
+    }
+
+    function isTransitioning() {
+      return gameState.feedback && gameState.feedback.timer > 0;
+    }
+
+    function startLevel(level) {
+      gameState.level = level;
+      gameState.levelStartScore = gameState.score;
+      gameState.timer = LEVEL_TIME_LIMIT;
+      gameState.status = GAME_STATUS.PLAYING;
+      gameState.selectedRouteIndex = 0;
+      gameState.lastOutcome = "";
+      gameState.feedback = null;
+      resetEntities();
+      resetPositions();
+    }
+
+    function triggerFeedback(text, color) {
+      gameState.feedback = {
+        text,
+        color,
+        timer: 1.1,
+        maxTimer: 1.1,
+        route: getActiveRoutes()[gameState.selectedRouteIndex]
       };
+    }
 
-      function drawOverlay(title, subtitle, prompt, showButtons = false) {
-        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-        ctx.fillRect(0, HUD_HEIGHT, LOGICAL_WIDTH, LOGICAL_HEIGHT - HUD_HEIGHT);
+    function drawFeedback() {
+      const fb = gameState.feedback;
+      if (!fb || fb.timer <= 0) return;
 
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 40px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(title, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 44);
+      const alpha = Math.min(1, fb.timer / 0.35);
 
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "20px system-ui, sans-serif";
-        ctx.fillText(subtitle, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 2);
-
-        if (showButtons) {
-          [
-            { btn: OVERLAY_BUTTONS.replay, bg: "#0284c7", border: "#7dd3fc" },
-            { btn: OVERLAY_BUTTONS.restart, bg: "#b45309", border: "#fcd34d" }
-          ].forEach(({ btn, bg, border }) => {
-            ctx.fillStyle = bg;
-            ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = border;
-            ctx.strokeRect(btn.x, btn.y, btn.w, btn.h);
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 14px system-ui, sans-serif";
-            ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2);
-          });
-        } else {
-          ctx.fillStyle = "#fbbf24";
-          ctx.font = "bold 18px system-ui, sans-serif";
-          ctx.fillText(prompt, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 58);
-        }
-      }
-
-      function resetPositions() {
-        player.x = PITCH.x + PITCH.startZoneWidth / 2;
-        player.y = PITCH.y + PITCH.height / 2;
-        player.angle = 0;
-        player.hasBall = true;
-        gameState.routeStep = 1;
-        gameState.routeCommitted = false;
-        gameState.waypointIndex = 1;
-        gameState.bonusCollected = false;
-      }
-
-      function resetEntities() {
-        hazards[0].y = PITCH.y + 150;
-        hazards[0].dir = 1;
-        hazards[1].y = PITCH.y + 290;
-        hazards[1].dir = -1;
-      }
-
-      function startGame() {
-        gameState.level = 1;
-        gameState.score = 0;
-        gameState.levelStartScore = 0;
-        gameState.retries = 3;
-        startLevel(1);
-      }
-
-      function replayCurrentLevel() {
-        gameState.score = gameState.levelStartScore;
-        gameState.retries = 3;
-        startLevel(gameState.level);
-      }
-
-      function isTransitioning() {
-        return gameState.feedback && gameState.feedback.timer > 0;
-      }
-
-      function startLevel(level) {
-        gameState.level = level;
-        gameState.levelStartScore = gameState.score;
-        gameState.timer = LEVEL_TIME_LIMIT;
-        gameState.status = GAME_STATUS.PLAYING;
-        gameState.selectedRouteIndex = 0;
-        gameState.lastOutcome = "";
-        gameState.feedback = null;
-        resetEntities();
-        resetPositions();
-      }
-
-      function triggerFeedback(text, color) {
-        gameState.feedback = {
-          text,
-          color,
-          timer: 1.1,
-          maxTimer: 1.1,
-          route: getActiveRoutes()[gameState.selectedRouteIndex]
-        };
-      }
-
-      function drawFeedback() {
-        const fb = gameState.feedback;
-        if (!fb || fb.timer <= 0) return;
-
-        const alpha = Math.min(1, fb.timer / 0.35);
-
-        // Briefly highlight the chosen route in the outcome color
-        const route = fb.route;
-        if (route) {
-          ctx.save();
-          ctx.globalAlpha = alpha * 0.85;
-          ctx.beginPath();
-          route.points.forEach((pt, i) => {
-            if (i === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-          });
-          ctx.strokeStyle = fb.color;
-          ctx.lineWidth = 6;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Short, readable outcome pill
+      // Briefly highlight the chosen route in the outcome color
+      const route = fb.route;
+      if (route) {
         ctx.save();
-        ctx.globalAlpha = alpha;
-        const boxW = 240;
-        const boxH = 44;
-        const boxX = LOGICAL_WIDTH / 2 - boxW / 2;
-        const boxY = HUD_HEIGHT + 24;
-
-        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-        ctx.fillRect(boxX, boxY, boxW, boxH);
-        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.beginPath();
+        route.points.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
         ctx.strokeStyle = fb.color;
-        ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-        ctx.fillStyle = fb.color;
-        ctx.font = "bold 20px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(fb.text, LOGICAL_WIDTH / 2, boxY + boxH / 2);
+        ctx.lineWidth = 6;
+        ctx.stroke();
         ctx.restore();
       }
 
-      function completeLevel() {
-        const timeBonus = Math.ceil(gameState.timer) * 10;
-        gameState.score += 100 + timeBonus;
-        gameState.lastOutcome = "TRY SCORED!";
-        triggerFeedback("TRY SCORED!", "#22c55e");
-        if (gameState.level >= MAX_LEVEL) {
-          gameState.status = GAME_STATUS.WIN;
-        } else {
-          gameState.status = GAME_STATUS.LEVEL_COMPLETE;
-        }
+      // Short, readable outcome pill
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const boxW = 240;
+      const boxH = 44;
+      const boxX = LOGICAL_WIDTH / 2 - boxW / 2;
+      const boxY = HUD_HEIGHT + 24;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = fb.color;
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      ctx.fillStyle = fb.color;
+      ctx.font = "bold 20px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(fb.text, LOGICAL_WIDTH / 2, boxY + boxH / 2);
+      ctx.restore();
+    }
+
+    function completeLevel() {
+      const timeBonus = Math.ceil(gameState.timer) * 10;
+      gameState.score += 100 + timeBonus;
+      gameState.lastOutcome = "TRY SCORED!";
+      triggerFeedback("TRY SCORED!", "#22c55e");
+      if (gameState.level >= MAX_LEVEL) {
+        gameState.status = GAME_STATUS.WIN;
+      } else {
+        gameState.status = GAME_STATUS.LEVEL_COMPLETE;
       }
+    }
 
-      function failAttempt(reason) {
-        const msg = reason || "TACKLED!";
-        gameState.lastOutcome = msg;
-        triggerFeedback(msg, "#ef4444");
-        if (gameState.retries > 1) {
-          gameState.retries -= 1;
-          gameState.timer = LEVEL_TIME_LIMIT;
-          resetPositions();
-        } else {
-          gameState.retries = 0;
-          gameState.status = GAME_STATUS.LOSS;
-        }
+    function failAttempt(reason) {
+      const msg = reason || "TACKLED!";
+      gameState.lastOutcome = msg;
+      triggerFeedback(msg, "#ef4444");
+      if (gameState.retries > 1) {
+        gameState.retries -= 1;
+        gameState.timer = LEVEL_TIME_LIMIT;
+        resetPositions();
+      } else {
+        gameState.retries = 0;
+        gameState.status = GAME_STATUS.LOSS;
       }
+    }
 
-      function getCanvasCoords(e) {
-        const rect = canvas.getBoundingClientRect();
-        return {
-          x: ((e.clientX - rect.left) / rect.width) * LOGICAL_WIDTH,
-          y: ((e.clientY - rect.top) / rect.height) * LOGICAL_HEIGHT
-        };
-      }
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * LOGICAL_WIDTH,
+        y: ((e.clientY - rect.top) / rect.height) * LOGICAL_HEIGHT
+      };
+    }
 
-      function getClosestRouteIndex(px, py) {
-        const routes = getActiveRoutes();
-        let bestIdx = gameState.selectedRouteIndex;
-        let bestDist = Infinity;
-        routes.forEach((route, idx) => {
-          const pt = route.points[1];
-          const d = Math.hypot(px - pt.x, py - pt.y);
-          if (d < bestDist) {
-            bestDist = d;
-            bestIdx = idx;
-          }
-        });
-        return bestDist < 120 ? bestIdx : -1;
-      }
-
-      function handleAction(e) {
-        if (isTransitioning()) return;
-
-        switch (gameState.status) {
-          case GAME_STATUS.TITLE:
-            startGame();
-            break;
-          case GAME_STATUS.PLAYING:
-            if (!gameState.routeCommitted) {
-              if (e && e.type === "pointerdown") {
-                const { x, y } = getCanvasCoords(e);
-                const hitIdx = getClosestRouteIndex(x, y);
-                if (hitIdx !== -1 && hitIdx !== gameState.selectedRouteIndex) {
-                  gameState.selectedRouteIndex = hitIdx;
-                  return;
-                }
-              }
-              gameState.routeCommitted = true;
-              gameState.waypointIndex = 1;
-            }
-            break;
-          case GAME_STATUS.LEVEL_COMPLETE:
-            startLevel(gameState.level + 1);
-            break;
-          case GAME_STATUS.WIN:
-          case GAME_STATUS.LOSS:
-            if (e && e.type === "pointerdown") {
-              const { x, y } = getCanvasCoords(e);
-              const r = OVERLAY_BUTTONS.replay;
-              if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
-                replayCurrentLevel();
-                return;
-              }
-              const s = OVERLAY_BUTTONS.restart;
-              if (x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h) {
-                startGame();
-                return;
-              }
-              return;
-            }
-            startGame();
-            break;
-        }
-      }
-
-      function update(dt) {
-        if (gameState.feedback && gameState.feedback.timer > 0) {
-          gameState.feedback.timer = Math.max(0, gameState.feedback.timer - dt);
-        }
-
-        if (gameState.status !== GAME_STATUS.PLAYING) return;
-
-        // Move Level 2+ hazards predictably so players can read them before choosing
-        if (gameState.level >= 2) {
-          hazards.forEach((hz) => {
-            hz.y += hz.speed * hz.dir * dt;
-            if (hz.y >= hz.maxY) {
-              hz.y = hz.maxY;
-              hz.dir = -1;
-            } else if (hz.y <= hz.minY) {
-              hz.y = hz.minY;
-              hz.dir = 1;
-            }
-          });
-        }
-
-        gameState.timer = Math.max(0, gameState.timer - dt);
-        if (gameState.timer === 0) {
-          failAttempt("TIME UP!");
-          return;
-        }
-
-        if (gameState.routeCommitted) {
-          const route = getActiveRoutes()[gameState.selectedRouteIndex];
-          const target = route.points[gameState.waypointIndex];
-          if (target) {
-            const dx = target.x - player.x;
-            const dy = target.y - player.y;
-            const dist = Math.hypot(dx, dy);
-            const speed = 220;
-
-            if (dist < 6) {
-              gameState.waypointIndex += 1;
-              if (gameState.waypointIndex >= route.points.length) {
-                if (gameState.routeStep === 1) {
-                  triggerFeedback("STEP 1 CLEAR!", "#22c55e");
-                  gameState.routeStep = 2;
-                  gameState.routeCommitted = false;
-                  gameState.selectedRouteIndex = 0;
-                  gameState.waypointIndex = 1;
-                } else {
-                  if (gameState.bonusCollected) {
-                    completeLevel();
-                  } else {
-                    failAttempt("MISSED BONUS!");
-                  }
-                }
-              }
-            } else {
-              player.angle = Math.atan2(dy, dx);
-              player.x += (dx / dist) * speed * dt;
-              player.y += (dy / dist) * speed * dt;
-
-              // Check Target 1: Bonus checkpoint
-              if (
-                !gameState.bonusCollected &&
-                Math.hypot(player.x - BONUS_TARGET.x, player.y - BONUS_TARGET.y) <
-                player.radius + BONUS_TARGET.radius
-              ) {
-                gameState.bonusCollected = true;
-                gameState.score += 50;
-              }
-
-              // Check tackle collision with defenders
-              const tackled = defenders.some(
-                (def) => Math.hypot(player.x - def.x, player.y - def.y) < player.radius + def.radius
-              );
-              if (tackled) {
-                failAttempt();
-              } else if (
-                gameState.level >= 2 &&
-                hazards.some((hz) => Math.hypot(player.x - hz.x, player.y - hz.y) < player.radius + hz.radius)
-              ) {
-                failAttempt("HIT HAZARD!");
-              }
-            }
-          }
-        }
-      }
-
-      function render() {
-        ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-        drawHUD();
-        drawPitch();
-        drawTargets();
-        drawRoutes();
-        drawPlayerSprite(player);
-        defenders.forEach((def, idx) => drawDefenderSprite(def, idx));
-        drawHazards();
-        drawFeedback();
-
-        if (gameState.status === GAME_STATUS.TITLE) {
-          drawOverlay("GRIDIRON ROUTE", "Plan your path and reach the end zone", "Click or press Space to Start");
-        } else if (gameState.status === GAME_STATUS.LEVEL_COMPLETE) {
-          drawOverlay(`LEVEL ${gameState.level} COMPLETE`, `Score: ${gameState.score}`, "Click or press Space for Next Level");
-        } else if (gameState.status === GAME_STATUS.WIN) {
-          drawOverlay("VICTORY!", `Final Score: ${gameState.score}`, "", true);
-        } else if (gameState.status === GAME_STATUS.LOSS) {
-          drawOverlay("GAME OVER", `Final Score: ${gameState.score}`, "", true);
-        }
-      }
-
-      let lastTime = performance.now();
-      function gameLoop(now) {
-        const dt = (now - lastTime) / 1000;
-        lastTime = now;
-        update(dt);
-        render();
-        requestAnimationFrame(gameLoop);
-      }
-
-      window.addEventListener("keydown", (e) => {
-        if (isTransitioning()) return;
-
-        if (gameState.status === GAME_STATUS.PLAYING && !gameState.routeCommitted) {
-          if (e.key === "1" || e.key === "2" || e.key === "3") {
-            gameState.selectedRouteIndex = Number(e.key) - 1;
-            return;
-          }
-          if (e.code === "ArrowUp" || e.code === "KeyW") {
-            e.preventDefault();
-            const len = getActiveRoutes().length;
-            gameState.selectedRouteIndex = (gameState.selectedRouteIndex + len - 1) % len;
-            return;
-          }
-          if (e.code === "ArrowDown" || e.code === "KeyS") {
-            e.preventDefault();
-            const len = getActiveRoutes().length;
-            gameState.selectedRouteIndex = (gameState.selectedRouteIndex + 1) % len;
-            return;
-          }
-        }
-
-        if (e.code === "Space" || e.code === "Enter") {
-          e.preventDefault();
-          handleAction(e);
+    function getClosestRouteIndex(px, py) {
+      const routes = getActiveRoutes();
+      let bestIdx = gameState.selectedRouteIndex;
+      let bestDist = Infinity;
+      routes.forEach((route, idx) => {
+        const pt = route.points[1];
+        const d = Math.hypot(px - pt.x, py - pt.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = idx;
         }
       });
-      canvas.addEventListener("pointerdown", handleAction);
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
+      return bestDist < 120 ? bestIdx : -1;
+    }
+
+    function handleAction(e) {
+      if (isTransitioning()) return;
+
+      switch (gameState.status) {
+        case GAME_STATUS.TITLE:
+          startGame();
+          break;
+        case GAME_STATUS.PLAYING:
+          if (!gameState.routeCommitted) {
+            if (e && e.type === "pointerdown") {
+              const { x, y } = getCanvasCoords(e);
+              const hitIdx = getClosestRouteIndex(x, y);
+              if (hitIdx !== -1 && hitIdx !== gameState.selectedRouteIndex) {
+                gameState.selectedRouteIndex = hitIdx;
+                return;
+              }
+            }
+            gameState.routeCommitted = true;
+            gameState.waypointIndex = 1;
+          }
+          break;
+        case GAME_STATUS.LEVEL_COMPLETE:
+          startLevel(gameState.level + 1);
+          break;
+        case GAME_STATUS.WIN:
+        case GAME_STATUS.LOSS:
+          if (e && e.type === "pointerdown") {
+            const { x, y } = getCanvasCoords(e);
+            const r = OVERLAY_BUTTONS.replay;
+            if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+              replayCurrentLevel();
+              return;
+            }
+            const s = OVERLAY_BUTTONS.restart;
+            if (x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h) {
+              startGame();
+              return;
+            }
+            return;
+          }
+          startGame();
+          break;
+      }
+    }
+
+    function update(dt) {
+      if (gameState.feedback && gameState.feedback.timer > 0) {
+        gameState.feedback.timer = Math.max(0, gameState.feedback.timer - dt);
+      }
+
+      if (gameState.status !== GAME_STATUS.PLAYING) return;
+
+      // Move Level 2+ hazards predictably so players can read them before choosing
+      if (gameState.level >= 2) {
+        hazards.forEach((hz) => {
+          hz.y += hz.speed * hz.dir * dt;
+          if (hz.y >= hz.maxY) {
+            hz.y = hz.maxY;
+            hz.dir = -1;
+          } else if (hz.y <= hz.minY) {
+            hz.y = hz.minY;
+            hz.dir = 1;
+          }
+        });
+      }
+
+      gameState.timer = Math.max(0, gameState.timer - dt);
+      if (gameState.timer === 0) {
+        failAttempt("TIME UP!");
+        return;
+      }
+
+      if (gameState.routeCommitted) {
+        const route = getActiveRoutes()[gameState.selectedRouteIndex];
+        const target = route.points[gameState.waypointIndex];
+        if (target) {
+          const dx = target.x - player.x;
+          const dy = target.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          const speed = 220;
+
+          if (dist < 6) {
+            gameState.waypointIndex += 1;
+            if (gameState.waypointIndex >= route.points.length) {
+              if (gameState.routeStep === 1) {
+                triggerFeedback("STEP 1 CLEAR!", "#22c55e");
+                gameState.routeStep = 2;
+                gameState.routeCommitted = false;
+                gameState.selectedRouteIndex = 0;
+                gameState.waypointIndex = 1;
+              } else {
+                if (gameState.bonusCollected) {
+                  completeLevel();
+                } else {
+                  failAttempt("MISSED BONUS!");
+                }
+              }
+            }
+          } else {
+            player.angle = Math.atan2(dy, dx);
+            player.x += (dx / dist) * speed * dt;
+            player.y += (dy / dist) * speed * dt;
+
+            // Check Target 1: Bonus checkpoint
+            if (
+              !gameState.bonusCollected &&
+              Math.hypot(player.x - BONUS_TARGET.x, player.y - BONUS_TARGET.y) <
+              player.radius + BONUS_TARGET.radius
+            ) {
+              gameState.bonusCollected = true;
+              gameState.score += 50;
+            }
+
+            // Check tackle collision with defenders
+            const tackled = defenders.some(
+              (def) => Math.hypot(player.x - def.x, player.y - def.y) < player.radius + def.radius
+            );
+            if (tackled) {
+              failAttempt();
+            } else if (
+              gameState.level >= 2 &&
+              hazards.some((hz) => Math.hypot(player.x - hz.x, player.y - hz.y) < player.radius + hz.radius)
+            ) {
+              failAttempt("HIT HAZARD!");
+            }
+          }
+        }
+      }
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      drawHUD();
+      drawPitch();
+      drawTargets();
+      drawRoutes();
+      drawPlayerSprite(player);
+      defenders.forEach((def, idx) => drawDefenderSprite(def, idx));
+      drawHazards();
+      drawFeedback();
+
+      if (gameState.status === GAME_STATUS.TITLE) {
+        drawOverlay("GRIDIRON ROUTE", "Plan your path and reach the end zone", "Click or press Space to Start");
+      } else if (gameState.status === GAME_STATUS.LEVEL_COMPLETE) {
+        drawOverlay(`LEVEL ${gameState.level} COMPLETE`, `Score: ${gameState.score}`, "Click or press Space for Next Level");
+      } else if (gameState.status === GAME_STATUS.WIN) {
+        drawOverlay("VICTORY!", `Final Score: ${gameState.score}`, "", true);
+      } else if (gameState.status === GAME_STATUS.LOSS) {
+        drawOverlay("GAME OVER", `Final Score: ${gameState.score}`, "", true);
+      }
+    }
+
+    let lastTime = performance.now();
+    function gameLoop(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      update(dt);
+      render();
       requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (isTransitioning()) return;
+
+      if (gameState.status === GAME_STATUS.PLAYING && !gameState.routeCommitted) {
+        if (e.key === "1" || e.key === "2" || e.key === "3") {
+          gameState.selectedRouteIndex = Number(e.key) - 1;
+          return;
+        }
+        if (e.code === "ArrowUp" || e.code === "KeyW") {
+          e.preventDefault();
+          const len = getActiveRoutes().length;
+          gameState.selectedRouteIndex = (gameState.selectedRouteIndex + len - 1) % len;
+          return;
+        }
+        if (e.code === "ArrowDown" || e.code === "KeyS") {
+          e.preventDefault();
+          const len = getActiveRoutes().length;
+          gameState.selectedRouteIndex = (gameState.selectedRouteIndex + 1) % len;
+          return;
+        }
+      }
+
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        handleAction(e);
+      }
+    });
+    canvas.addEventListener("pointerdown", handleAction);
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 
