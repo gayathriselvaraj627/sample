@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gridiron Route — Single-Screen Canvas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    #gameCanvas {
+      display: block;
+      background-color: #14532d;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+  <script>
+    const LOGICAL_WIDTH = 960;
+    const LOGICAL_HEIGHT = 540;
+
+    // Fixed layout regions
+    const HUD_HEIGHT = 64;
+    const PITCH = {
+      x: 24,
+      y: HUD_HEIGHT + 16,
+      width: LOGICAL_WIDTH - 48,
+      height: LOGICAL_HEIGHT - HUD_HEIGHT - 32,
+      endZoneWidth: 96,
+      startZoneWidth: 80
+    };
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Sample entities for the fixed layout
+    const player = {
+      x: PITCH.x + PITCH.startZoneWidth / 2,
+      y: PITCH.y + PITCH.height / 2,
+      radius: 14,
+      color: "#38bdf8"
+    };
+
+    const defenders = [
+      { x: PITCH.x + 320, y: PITCH.y + 120, radius: 14, color: "#ef4444" },
+      { x: PITCH.x + 480, y: PITCH.y + 230, radius: 14, color: "#ef4444" },
+      { x: PITCH.x + 620, y: PITCH.y + 340, radius: 14, color: "#ef4444" }
+    ];
+
+    const hudState = {
+      score: 0,
+      timeLeft: 15,
+      retries: 3,
+      phase: "PLAN ROUTE"
+    };
+
+    function resizeCanvas() {
+      const scale = Math.min(
+        window.innerWidth / LOGICAL_WIDTH,
+        window.innerHeight / LOGICAL_HEIGHT
+      );
+      canvas.style.width = `${Math.floor(LOGICAL_WIDTH * scale)}px`;
+      canvas.style.height = `${Math.floor(LOGICAL_HEIGHT * scale)}px`;
+    }
+
+    function drawHUD() {
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, LOGICAL_WIDTH, HUD_HEIGHT);
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, HUD_HEIGHT);
+      ctx.lineTo(LOGICAL_WIDTH, HUD_HEIGHT);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 18px system-ui, sans-serif";
+      ctx.textBaseline = "middle";
+
+      ctx.textAlign = "left";
+      ctx.fillText(`SCORE: ${hudState.score}`, 24, HUD_HEIGHT / 2);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillText(`${hudState.phase}  |  TIME: ${hudState.timeLeft}s`, LOGICAL_WIDTH / 2, HUD_HEIGHT / 2);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(`RETRIES: ${hudState.retries}`, LOGICAL_WIDTH - 24, HUD_HEIGHT / 2);
+    }
+
+    function drawPitch() {
+      // Outer turf
+      ctx.fillStyle = "#166534";
+      ctx.fillRect(PITCH.x, PITCH.y, PITCH.width, PITCH.height);
+
+      // Start zone (left)
+      ctx.fillStyle = "#1e3a8a";
+      ctx.fillRect(PITCH.x, PITCH.y, PITCH.startZoneWidth, PITCH.height);
+
+      // End zone (right)
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(
+        PITCH.x + PITCH.width - PITCH.endZoneWidth,
+        PITCH.y,
+        PITCH.endZoneWidth,
+        PITCH.height
+      );
+
+      // Yard lines
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 2;
+      const playableWidth = PITCH.width - PITCH.startZoneWidth - PITCH.endZoneWidth;
+      const segments = 6;
+      for (let i = 0; i <= segments; i++) {
+        const lineX = PITCH.x + PITCH.startZoneWidth + (playableWidth / segments) * i;
+        ctx.beginPath();
+        ctx.moveTo(lineX, PITCH.y);
+        ctx.lineTo(lineX, PITCH.y + PITCH.height);
+        ctx.stroke();
+      }
+
+      // Pitch border
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(PITCH.x, PITCH.y, PITCH.width, PITCH.height);
+
+      // Zone labels
+      ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("START", PITCH.x + PITCH.startZoneWidth / 2, PITCH.y + 20);
+      ctx.fillText(
+        "END ZONE",
+        PITCH.x + PITCH.width - PITCH.endZoneWidth / 2,
+        PITCH.y + 20
+      );
+    }
+
+    function drawEntity(entity, label) {
+      ctx.beginPath();
+      ctx.arc(entity.x, entity.y, entity.radius, 0, Math.PI * 2);
+      ctx.fillStyle = entity.color;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      if (label) {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, entity.x, entity.y);
+      }
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      drawHUD();
+      drawPitch();
+      drawEntity(player, "P");
+      defenders.forEach((def, idx) => drawEntity(def, `D${idx + 1}`));
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    render();
+  </script>
+</body>
+</html>
