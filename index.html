@@ -64,13 +64,14 @@
       color: "#38bdf8"
     };
 
-    // Level 1 stationary defenders arranged to create clear route choices:
-    // - Top lane is blocked
-    // - Center lane is pressured
-    // - Bottom lane is open
+    // Static defenders arranged for a two-step route challenge:
+    // Step 1 (Start -> Midfield): Top blocked (D1), Center pressured (D2), Bottom safe
+    // Step 2 (Midfield -> Try Zone): Top safe, Center risky (D3), Bottom blocked (D4)
     const defenders = [
-      { x: PITCH.x + 440, y: PITCH.y + 85, radius: 16, color: "#ef4444" },
-      { x: PITCH.x + 500, y: PITCH.y + 205, radius: 16, color: "#ef4444" }
+      { x: PITCH.x + 300, y: PITCH.y + 85, radius: 16, color: "#ef4444" },
+      { x: PITCH.x + 320, y: PITCH.y + 215, radius: 16, color: "#ef4444" },
+      { x: PITCH.x + 640, y: PITCH.y + 230, radius: 16, color: "#ef4444" },
+      { x: PITCH.x + 620, y: PITCH.y + 345, radius: 16, color: "#ef4444" }
     ];
 
     const GAME_STATUS = {
@@ -90,41 +91,83 @@
       timer: LEVEL_TIME_LIMIT,
       retries: 3,
       status: GAME_STATUS.TITLE,
-      selectedRouteIndex: 1,
+      selectedRouteIndex: 0,
       routeCommitted: false,
+      routeStep: 1,
       waypointIndex: 1,
       lastOutcome: "",
       feedback: null
     };
 
-    const ROUTES = [
-      {
-        name: "TOP LANE",
-        points: [
-          { x: PITCH.x + PITCH.startZoneWidth / 2, y: PITCH.y + PITCH.height / 2 },
-          { x: PITCH.x + 260, y: PITCH.y + 85 },
-          { x: PITCH.x + 620, y: PITCH.y + 85 },
-          { x: PITCH.x + PITCH.width - PITCH.endZoneWidth / 2, y: PITCH.y + 110 }
-        ]
-      },
-      {
-        name: "CENTER",
-        points: [
-          { x: PITCH.x + PITCH.startZoneWidth / 2, y: PITCH.y + PITCH.height / 2 },
-          { x: PITCH.x + 360, y: PITCH.y + PITCH.height / 2 },
-          { x: PITCH.x + PITCH.width - PITCH.endZoneWidth / 2, y: PITCH.y + PITCH.height / 2 }
-        ]
-      },
-      {
-        name: "BOTTOM LANE",
-        points: [
-          { x: PITCH.x + PITCH.startZoneWidth / 2, y: PITCH.y + PITCH.height / 2 },
-          { x: PITCH.x + 260, y: PITCH.y + PITCH.height - 85 },
-          { x: PITCH.x + 620, y: PITCH.y + PITCH.height - 85 },
-          { x: PITCH.x + PITCH.width - PITCH.endZoneWidth / 2, y: PITCH.y + PITCH.height - 110 }
-        ]
+    const MIDFIELD_X = PITCH.x + 460;
+    const TRY_ZONE_X = PITCH.x + PITCH.width - PITCH.endZoneWidth / 2;
+
+    function getActiveRoutes() {
+      const startX = player.x;
+      const startY = player.y;
+
+      if (gameState.routeStep === 1) {
+        return [
+          {
+            name: "TOP",
+            risk: "RISKY",
+            points: [
+              { x: startX, y: startY },
+              { x: PITCH.x + 220, y: PITCH.y + 85 },
+              { x: MIDFIELD_X, y: PITCH.y + 95 }
+            ]
+          },
+          {
+            name: "CENTER",
+            risk: "RISKY",
+            points: [
+              { x: startX, y: startY },
+              { x: PITCH.x + 240, y: PITCH.y + 215 },
+              { x: MIDFIELD_X, y: PITCH.y + 220 }
+            ]
+          },
+          {
+            name: "BOTTOM",
+            risk: "SAFE",
+            points: [
+              { x: startX, y: startY },
+              { x: PITCH.x + 220, y: PITCH.y + 345 },
+              { x: MIDFIELD_X, y: PITCH.y + 340 }
+            ]
+          }
+        ];
       }
-    ];
+
+      return [
+        {
+          name: "TOP",
+          risk: "SAFE",
+          points: [
+            { x: startX, y: startY },
+            { x: PITCH.x + 560, y: PITCH.y + 100 },
+            { x: TRY_ZONE_X, y: PITCH.y + 110 }
+          ]
+        },
+        {
+          name: "CENTER",
+          risk: "RISKY",
+          points: [
+            { x: startX, y: startY },
+            { x: PITCH.x + 580, y: PITCH.y + 230 },
+            { x: TRY_ZONE_X, y: PITCH.y + 230 }
+          ]
+        },
+        {
+          name: "BOTTOM",
+          risk: "RISKY",
+          points: [
+            { x: startX, y: startY },
+            { x: PITCH.x + 560, y: PITCH.y + 345 },
+            { x: TRY_ZONE_X, y: PITCH.y + 345 }
+          ]
+        }
+      ];
+    }
 
     function resizeCanvas() {
       const scale = Math.min(
