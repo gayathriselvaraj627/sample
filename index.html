@@ -452,10 +452,15 @@
       startLevel(1);
     }
 
+    function isTransitioning() {
+      return gameState.feedback && gameState.feedback.timer > 0;
+    }
+
     function startLevel(level) {
       gameState.level = level;
       gameState.timer = LEVEL_TIME_LIMIT;
       gameState.status = GAME_STATUS.PLAYING;
+      gameState.selectedRouteIndex = 0;
       gameState.lastOutcome = "";
       resetPositions();
     }
@@ -563,6 +568,8 @@
     }
 
     function handleAction(e) {
+      if (isTransitioning()) return;
+
       switch (gameState.status) {
         case GAME_STATUS.TITLE:
           startGame();
@@ -665,6 +672,8 @@
     }
 
     window.addEventListener("keydown", (e) => {
+      if (isTransitioning()) return;
+
       if (gameState.status === GAME_STATUS.PLAYING && !gameState.routeCommitted) {
         if (e.key === "1" || e.key === "2" || e.key === "3") {
           gameState.selectedRouteIndex = Number(e.key) - 1;
