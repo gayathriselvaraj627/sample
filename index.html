@@ -95,12 +95,14 @@
       routeCommitted: false,
       routeStep: 1,
       waypointIndex: 1,
+      bonusCollected: false,
       lastOutcome: "",
       feedback: null
     };
 
     const MIDFIELD_X = PITCH.x + 460;
-        const TRY_ZONE_X = PITCH.x + PITCH.width - PITCH.endZoneWidth / 2;
+    const TRY_ZONE_X = PITCH.x + PITCH.width - PITCH.endZoneWidth / 2;
+    const BONUS_TARGET = { x: MIDFIELD_X, y: PITCH.y + 340, radius: 14 };
 
         function getActiveRoutes() {
         const startX = player.x;
