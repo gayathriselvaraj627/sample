@@ -566,7 +566,12 @@
       ctx.restore();
     }
 
-    function drawOverlay(title, subtitle, prompt) {
+    const OVERLAY_BUTTONS = {
+      replay: { x: LOGICAL_WIDTH / 2 - 190, y: LOGICAL_HEIGHT / 2 + 44, w: 175, h: 42, label: "REPLAY LEVEL" },
+      restart: { x: LOGICAL_WIDTH / 2 + 15, y: LOGICAL_HEIGHT / 2 + 44, w: 175, h: 42, label: "RESTART GAME" }
+    };
+
+    function drawOverlay(title, subtitle, prompt, showButtons = false) {
       ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
       ctx.fillRect(0, HUD_HEIGHT, LOGICAL_WIDTH, LOGICAL_HEIGHT - HUD_HEIGHT);
 
@@ -574,15 +579,32 @@
       ctx.font = "bold 40px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(title, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 36);
+      ctx.fillText(title, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 44);
 
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "20px system-ui, sans-serif";
-      ctx.fillText(subtitle, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 12);
+      ctx.fillText(subtitle, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 2);
 
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "bold 18px system-ui, sans-serif";
-      ctx.fillText(prompt, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 58);
+      if (showButtons) {
+        [
+          { btn: OVERLAY_BUTTONS.replay, bg: "#0284c7", border: "#7dd3fc" },
+          { btn: OVERLAY_BUTTONS.restart, bg: "#b45309", border: "#fcd34d" }
+        ].forEach(({ btn, bg, border }) => {
+          ctx.fillStyle = bg;
+          ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = border;
+          ctx.strokeRect(btn.x, btn.y, btn.w, btn.h);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 14px system-ui, sans-serif";
+          ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2);
+        });
+      } else {
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 18px system-ui, sans-serif";
+        ctx.fillText(prompt, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 58);
+      }
     }
 
     function resetPositions() {
@@ -596,11 +618,25 @@
       gameState.bonusCollected = false;
     }
 
+    function resetEntities() {
+      hazards[0].y = PITCH.y + 150;
+      hazards[0].dir = 1;
+      hazards[1].y = PITCH.y + 290;
+      hazards[1].dir = -1;
+    }
+
     function startGame() {
       gameState.level = 1;
       gameState.score = 0;
+      gameState.levelStartScore = 0;
       gameState.retries = 3;
       startLevel(1);
+    }
+
+    function replayCurrentLevel() {
+      gameState.score = gameState.levelStartScore;
+      gameState.retries = 3;
+      startLevel(gameState.level);
     }
 
     function isTransitioning() {
@@ -609,10 +645,13 @@
 
     function startLevel(level) {
       gameState.level = level;
+      gameState.levelStartScore = gameState.score;
       gameState.timer = LEVEL_TIME_LIMIT;
       gameState.status = GAME_STATUS.PLAYING;
       gameState.selectedRouteIndex = 0;
       gameState.lastOutcome = "";
+      gameState.feedback = null;
+      resetEntities();
       resetPositions();
     }
 
