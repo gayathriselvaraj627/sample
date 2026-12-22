@@ -811,6 +811,11 @@
                     );
                     if (tackled) {
                       failAttempt();
+                    } else if (
+                      gameState.level >= 2 &&
+                      hazards.some((hz) => Math.hypot(player.x - hz.x, player.y - hz.y) < player.radius + hz.radius)
+                    ) {
+                      failAttempt("HIT HAZARD!");
                     }
                   }
                 }
@@ -825,6 +830,7 @@
               drawRoutes();
               drawPlayerSprite(player);
               defenders.forEach((def, idx) => drawDefenderSprite(def, idx));
+              drawHazards();
               drawFeedback();
 
               if (gameState.status === GAME_STATUS.TITLE) {
