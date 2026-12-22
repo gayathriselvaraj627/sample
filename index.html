@@ -522,6 +522,7 @@
           gameState.routeStep = 1;
           gameState.routeCommitted = false;
           gameState.waypointIndex = 1;
+          gameState.bonusCollected = false;
         }
 
     function startGame() {
@@ -710,13 +711,27 @@
                         gameState.selectedRouteIndex = 0;
                         gameState.waypointIndex = 1;
                       } else {
-                        completeLevel();
+                        if (gameState.bonusCollected) {
+                          completeLevel();
+                        } else {
+                          failAttempt("MISSED BONUS!");
+                        }
                       }
                     }
                   } else {
                     player.angle = Math.atan2(dy, dx);
                     player.x += (dx / dist) * speed * dt;
                     player.y += (dy / dist) * speed * dt;
+
+                    // Check Target 1: Bonus checkpoint
+                    if (
+                      !gameState.bonusCollected &&
+                      Math.hypot(player.x - BONUS_TARGET.x, player.y - BONUS_TARGET.y) <
+                        player.radius + BONUS_TARGET.radius
+                    ) {
+                      gameState.bonusCollected = true;
+                      gameState.score += 50;
+                    }
 
                     // Check tackle collision with defenders
                     const tackled = defenders.some(
