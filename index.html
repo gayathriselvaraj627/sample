@@ -93,7 +93,8 @@
       selectedRouteIndex: 1,
       routeCommitted: false,
       waypointIndex: 1,
-      lastOutcome: ""
+      lastOutcome: "",
+      feedback: null
     };
 
     const ROUTES = [
@@ -459,10 +460,65 @@
         resetPositions();
       }
 
+      function triggerFeedback(text, color) {
+        gameState.feedback = {
+          text,
+          color,
+          timer: 1.1,
+          maxTimer: 1.1,
+          routeIndex: gameState.selectedRouteIndex
+        };
+      }
+
+      function drawFeedback() {
+        const fb = gameState.feedback;
+        if (!fb || fb.timer <= 0) return;
+
+        const alpha = Math.min(1, fb.timer / 0.35);
+
+        // Briefly highlight the chosen route in the outcome color
+        const route = ROUTES[fb.routeIndex];
+        if (route) {
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.beginPath();
+          route.points.forEach((pt, i) => {
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.strokeStyle = fb.color;
+          ctx.lineWidth = 6;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Short, readable outcome pill
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const boxW = 240;
+        const boxH = 44;
+        const boxX = LOGICAL_WIDTH / 2 - boxW / 2;
+        const boxY = HUD_HEIGHT + 24;
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = fb.color;
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        ctx.fillStyle = fb.color;
+        ctx.font = "bold 20px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fb.text, LOGICAL_WIDTH / 2, boxY + boxH / 2);
+        ctx.restore();
+      }
+
       function completeLevel() {
         const timeBonus = Math.ceil(gameState.timer) * 10;
         gameState.score += 100 + timeBonus;
         gameState.lastOutcome = "TRY SCORED!";
+        triggerFeedback("TRY SCORED!", "#22c55e");
         if (gameState.level >= MAX_LEVEL) {
           gameState.status = GAME_STATUS.WIN;
         } else {
@@ -471,7 +527,9 @@
       }
 
       function failAttempt(reason) {
-        gameState.lastOutcome = reason || "TACKLED!";
+        const msg = reason || "TACKLED!";
+        gameState.lastOutcome = msg;
+        triggerFeedback(msg, "#ef4444");
         if (gameState.retries > 1) {
           gameState.retries -= 1;
           gameState.timer = LEVEL_TIME_LIMIT;
@@ -534,6 +592,10 @@
       }
 
       function update(dt) {
+        if (gameState.feedback && gameState.feedback.timer > 0) {
+          gameState.feedback.timer = Math.max(0, gameState.feedback.timer - dt);
+        }
+
         if (gameState.status !== GAME_STATUS.PLAYING) return;
 
         gameState.timer = Math.max(0, gameState.timer - dt);
