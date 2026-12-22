@@ -287,6 +287,31 @@
       ctx.fillText("TRY ZONE", x + width - endZoneWidth / 2, y + 18);
     }
 
+    function drawTargets() {
+      // Target 1: Midfield Bonus Checkpoint (diamond)
+      ctx.save();
+      ctx.translate(BONUS_TARGET.x, BONUS_TARGET.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = gameState.bonusCollected ? "rgba(74, 222, 128, 0.35)" : "#38bdf8";
+      ctx.fillRect(-10, -10, 20, 20);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = gameState.bonusCollected ? "#4ade80" : "#ffffff";
+      ctx.strokeRect(-10, -10, 20, 20);
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = "bold 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = gameState.bonusCollected ? "#86efac" : "#7dd3fc";
+      ctx.fillText(
+        gameState.bonusCollected ? "1. BONUS ✓" : "1. BONUS",
+        BONUS_TARGET.x,
+        BONUS_TARGET.y - 22
+      );
+      ctx.restore();
+    }
+
     function drawRoutes() {
       if (gameState.status !== GAME_STATUS.PLAYING) return;
 
