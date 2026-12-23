@@ -166,7 +166,43 @@
 </head>
 
 <body>
-  <canvas id="gameCanvas" width="960" height="540"></canvas>
+  <header id="frontEnd">
+    <div class="hero">
+      <h1>RUGBY ROUTE</h1>
+      <p>
+        Plan your running route past static defenders and moving hazards. Hit the midfield bonus target and cross the Try Zone before time runs out.
+      </p>
+      <div class="cta-row">
+        <button id="playBtn" class="btn btn-primary">Play Game</button>
+        <button id="selectLevelBtn" class="btn btn-secondary">Select Level</button>
+      </div>
+      <div id="levelPicker">
+        <button id="lvl1Btn" class="btn btn-secondary">Level 1: Static Defenders</button>
+        <button id="lvl2Btn" class="btn btn-secondary">Level 2: Moving Hazards</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="canvas-wrap">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+  </div>
+
+  <section id="frontEndInfo" style="max-width: 1040px; margin: 22px auto 40px; padding: 0 20px;">
+    <div class="info-grid">
+      <div class="info-card">
+        <h2>How to Play</h2>
+        <p>Choose a safe route in Step 1 to collect the <strong>1. BONUS</strong> diamond, then pick a clear Step 2 path into the <strong>TRY ZONE</strong>.</p>
+      </div>
+      <div class="info-card">
+        <h2>Controls</h2>
+        <p>Press <strong>1–3</strong>, <strong>↑/↓</strong>, or click a lane to select. Press <strong>Space</strong>, <strong>Enter</strong>, or <strong>RUN ▶</strong> to commit.</p>
+      </div>
+      <div class="info-card">
+        <h2>Levels</h2>
+        <p><strong>Level 1:</strong> Static defenders teach route reading.<br><strong>Level 2:</strong> Moving hazards require timing and precision.</p>
+      </div>
+    </div>
+  </section>
 
   <script>
     const LOGICAL_WIDTH = 960;
