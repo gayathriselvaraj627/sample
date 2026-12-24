@@ -1097,7 +1097,16 @@
 
       if (gameState.status !== GAME_STATUS.PLAYING) return;
 
-
+      getActiveHazards().forEach((hz) => {
+        hz.y += hz.speed * hz.dir * dt;
+        if (hz.y >= hz.maxY) {
+          hz.y = hz.maxY;
+          hz.dir = -1;
+        } else if (hz.y <= hz.minY) {
+          hz.y = hz.minY;
+          hz.dir = 1;
+        }
+      });
 
       gameState.timer = Math.max(0, gameState.timer - dt);
       if (gameState.timer === 0) {
@@ -1154,8 +1163,7 @@
             if (tackled) {
               failAttempt();
             } else if (
-              gameState.level >= 2 &&
-              hazards.some((hz) => Math.hypot(player.x - hz.x, player.y - hz.y) < player.radius + hz.radius)
+              getActiveHazards().some((hz) => Math.hypot(player.x - hz.x, player.y - hz.y) < player.radius + hz.radius)
             ) {
               failAttempt("HIT HAZARD!");
             }
