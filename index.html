@@ -269,7 +269,7 @@
       LOSS: "LOSS"
     };
 
-    const MAX_LEVEL = 2;
+    const MAX_LEVEL = 3;
     const LEVEL_TIME_LIMIT = 15;
 
     const gameState = {
@@ -278,6 +278,8 @@
       levelStartScore: 0,
       timer: LEVEL_TIME_LIMIT,
       retries: 3,
+      successfulRoutes: 0,
+      tackles: 0,
       status: GAME_STATUS.TITLE,
       selectedRouteIndex: 0,
       routeCommitted: false,
@@ -817,6 +819,8 @@
       gameState.score = 0;
       gameState.levelStartScore = 0;
       gameState.retries = 3;
+      gameState.successfulRoutes = 0;
+      gameState.tackles = 0;
       startLevel(1);
     }
 
