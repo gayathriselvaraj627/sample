@@ -179,6 +179,7 @@
       <div id="levelPicker">
         <button id="lvl1Btn" class="btn btn-secondary">Level 1: Static Defenders</button>
         <button id="lvl2Btn" class="btn btn-secondary">Level 2: Moving Hazards</button>
+        <button id="lvl3Btn" class="btn btn-secondary">Level 3: Split Formation</button>
       </div>
     </div>
   </header>
@@ -242,7 +243,19 @@
       { x: PITCH.x + 620, y: PITCH.y + 345, radius: 16, color: "#ef4444" }
     ];
 
-    // Level 2+ dynamic hazards: predictable vertical patrols across routes
+    // Level 3 fresh defensive formation:
+    // Step 1: Top & Bottom blocked -> Center is open
+    // Step 2: Top & Center blocked -> Bottom is open
+    const LEVEL3_DEFENDERS = [
+      { x: PITCH.x + 300, y: PITCH.y + 85, radius: 16, color: "#ef4444" },
+      { x: PITCH.x + 300, y: PITCH.y + 345, radius: 16, color: "#ef4444" },
+      { x: PITCH.x + 620, y: PITCH.y + 100, radius: 16, color: "#ef4444" },
+      { x: PITCH.x + 620, y: PITCH.y + 230, radius: 16, color: "#ef4444" }
+    ];
+
+    function getActiveDefenders() {
+      return gameState.level === 3 ? LEVEL3_DEFENDERS : defenders;
+    }
     const hazards = [
       { x: PITCH.x + 270, y: PITCH.y + 150, minY: PITCH.y + 70, maxY: PITCH.y + 230, speed: 95, dir: 1, radius: 15 },
       { x: PITCH.x + 600, y: PITCH.y + 290, minY: PITCH.y + 210, maxY: PITCH.y + 370, speed: 110, dir: -1, radius: 15 }
