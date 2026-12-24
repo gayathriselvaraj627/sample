@@ -180,6 +180,8 @@
         <button id="lvl1Btn" class="btn btn-secondary">Level 1: Static Defenders</button>
         <button id="lvl2Btn" class="btn btn-secondary">Level 2: Moving Hazards</button>
         <button id="lvl3Btn" class="btn btn-secondary">Level 3: Split Formation</button>
+        <button id="lvl4Btn" class="btn btn-secondary">Level 4: Crossfire</button>
+        <button id="lvl5Btn" class="btn btn-secondary">Level 5: Championship</button>
       </div>
     </div>
   </header>
@@ -254,7 +256,11 @@
     ];
 
     function getActiveDefenders() {
-      return gameState.level === 3 ? LEVEL3_DEFENDERS : defenders;
+      return LEVELS[gameState.level - 1].defenders;
+    }
+
+    function getActiveHazards() {
+      return LEVELS[gameState.level - 1].hazards;
     }
     const hazards = [
       { x: PITCH.x + 270, y: PITCH.y + 150, minY: PITCH.y + 70, maxY: PITCH.y + 230, speed: 95, dir: 1, radius: 15 },
@@ -269,7 +275,82 @@
       LOSS: "LOSS"
     };
 
-    const MAX_LEVEL = 3;
+    const LEVELS = [
+      {
+        name: "Static Defenders",
+        timeLimit: 15,
+        bonusY: PITCH.y + 340,
+        defenders: [
+          { x: PITCH.x + 300, y: PITCH.y + 85, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 320, y: PITCH.y + 215, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 640, y: PITCH.y + 230, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 620, y: PITCH.y + 345, radius: 16, color: "#ef4444" }
+        ],
+        hazards: []
+      },
+      {
+        name: "Moving Hazards",
+        timeLimit: 15,
+        bonusY: PITCH.y + 340,
+        defenders: [
+          { x: PITCH.x + 300, y: PITCH.y + 85, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 320, y: PITCH.y + 215, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 640, y: PITCH.y + 230, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 620, y: PITCH.y + 345, radius: 16, color: "#ef4444" }
+        ],
+        hazards: [
+          { x: PITCH.x + 270, y: PITCH.y + 150, minY: PITCH.y + 70, maxY: PITCH.y + 230, speed: 95, dir: 1, radius: 15 },
+          { x: PITCH.x + 600, y: PITCH.y + 290, minY: PITCH.y + 210, maxY: PITCH.y + 370, speed: 110, dir: -1, radius: 15 }
+        ]
+      },
+      {
+        name: "Split Formation",
+        timeLimit: 14,
+        bonusY: PITCH.y + 220,
+        defenders: [
+          { x: PITCH.x + 300, y: PITCH.y + 85, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 300, y: PITCH.y + 345, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 620, y: PITCH.y + 100, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 620, y: PITCH.y + 230, radius: 16, color: "#ef4444" }
+        ],
+        hazards: [
+          { x: PITCH.x + 270, y: PITCH.y + 150, minY: PITCH.y + 70, maxY: PITCH.y + 230, speed: 105, dir: 1, radius: 15 },
+          { x: PITCH.x + 600, y: PITCH.y + 290, minY: PITCH.y + 210, maxY: PITCH.y + 370, speed: 115, dir: -1, radius: 15 }
+        ]
+      },
+      {
+        name: "Crossfire",
+        timeLimit: 13,
+        bonusY: PITCH.y + 95,
+        defenders: [
+          { x: PITCH.x + 320, y: PITCH.y + 215, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 300, y: PITCH.y + 345, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 620, y: PITCH.y + 100, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 620, y: PITCH.y + 345, radius: 16, color: "#ef4444" }
+        ],
+        hazards: [
+          { x: PITCH.x + 260, y: PITCH.y + 120, minY: PITCH.y + 65, maxY: PITCH.y + 240, speed: 120, dir: 1, radius: 15 },
+          { x: PITCH.x + 590, y: PITCH.y + 260, minY: PITCH.y + 150, maxY: PITCH.y + 350, speed: 125, dir: -1, radius: 15 }
+        ]
+      },
+      {
+        name: "Championship",
+        timeLimit: 12,
+        bonusY: PITCH.y + 340,
+        defenders: [
+          { x: PITCH.x + 300, y: PITCH.y + 85, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 320, y: PITCH.y + 215, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 640, y: PITCH.y + 230, radius: 16, color: "#ef4444" },
+          { x: PITCH.x + 620, y: PITCH.y + 345, radius: 16, color: "#ef4444" }
+        ],
+        hazards: [
+          { x: PITCH.x + 270, y: PITCH.y + 150, minY: PITCH.y + 65, maxY: PITCH.y + 360, speed: 135, dir: 1, radius: 15 },
+          { x: PITCH.x + 600, y: PITCH.y + 290, minY: PITCH.y + 75, maxY: PITCH.y + 370, speed: 140, dir: -1, radius: 15 }
+        ]
+      }
+    ];
+
+    const MAX_LEVEL = LEVELS.length;
     const LEVEL_TIME_LIMIT = 15;
 
     const gameState = {
@@ -593,9 +674,10 @@
     }
 
     function drawHazards() {
-      if (gameState.level < 2) return;
+      const activeHazards = getActiveHazards();
+      if (activeHazards.length === 0) return;
 
-      hazards.forEach((hz) => {
+      activeHazards.forEach((hz) => {
         // Patrol track with endpoint caps so player can judge the full range
         ctx.save();
         ctx.beginPath();
@@ -808,10 +890,12 @@
     }
 
     function resetEntities() {
-      hazards[0].y = PITCH.y + 150;
-      hazards[0].dir = 1;
-      hazards[1].y = PITCH.y + 290;
-      hazards[1].dir = -1;
+      const cfg = LEVELS[gameState.level - 1];
+      BONUS_TARGET.y = cfg.bonusY;
+      cfg.hazards.forEach((hz, idx) => {
+        hz.y = (hz.minY + hz.maxY) / 2;
+        hz.dir = idx % 2 === 0 ? 1 : -1;
+      });
     }
 
     function startGame() {
@@ -839,7 +923,7 @@
       resizeCanvas();
       gameState.level = level;
       gameState.levelStartScore = gameState.score;
-      gameState.timer = LEVEL_TIME_LIMIT;
+      gameState.timer = LEVELS[level - 1].timeLimit;
       gameState.status = GAME_STATUS.PLAYING;
       gameState.selectedRouteIndex = 0;
       gameState.lastOutcome = "";
@@ -924,7 +1008,7 @@
       triggerFeedback(msg, "#ef4444");
       if (gameState.retries > 1) {
         gameState.retries -= 1;
-        gameState.timer = LEVEL_TIME_LIMIT;
+        gameState.timer = LEVELS[gameState.level - 1].timeLimit;
         resetPositions();
       } else {
         gameState.retries = 0;
@@ -1163,6 +1247,16 @@
       gameState.score = 0;
       gameState.retries = 3;
       startLevel(3);
+    });
+    document.getElementById("lvl4Btn").addEventListener("click", () => {
+      gameState.score = 0;
+      gameState.retries = 3;
+      startLevel(4);
+    });
+    document.getElementById("lvl5Btn").addEventListener("click", () => {
+      gameState.score = 0;
+      gameState.retries = 3;
+      startLevel(5);
     });
 
     resizeCanvas();
