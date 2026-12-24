@@ -1064,7 +1064,7 @@
             }
 
             // Check tackle collision with defenders
-            const tackled = defenders.some(
+            const tackled = getActiveDefenders().some(
               (def) => Math.hypot(player.x - def.x, player.y - def.y) < player.radius + def.radius
             );
             if (tackled) {
