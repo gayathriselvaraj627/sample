@@ -905,6 +905,7 @@
     function completeLevel() {
       const timeBonus = Math.ceil(gameState.timer) * 10;
       gameState.score += 100 + timeBonus;
+      gameState.successfulRoutes += 1;
       gameState.lastOutcome = "TRY SCORED!";
       triggerFeedback("TRY SCORED!", "#22c55e");
       if (gameState.level >= MAX_LEVEL) {
@@ -916,6 +917,9 @@
 
     function failAttempt(reason) {
       const msg = reason || "TACKLED!";
+      if (msg === "TACKLED!") {
+        gameState.tackles += 1;
+      }
       gameState.lastOutcome = msg;
       triggerFeedback(msg, "#ef4444");
       if (gameState.retries > 1) {
@@ -1030,6 +1034,7 @@
             gameState.waypointIndex += 1;
             if (gameState.waypointIndex >= route.points.length) {
               if (gameState.routeStep === 1) {
+                gameState.successfulRoutes += 1;
                 triggerFeedback("STEP 1 CLEAR!", "#22c55e");
                 gameState.routeStep = 2;
                 gameState.routeCommitted = false;
