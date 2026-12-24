@@ -1096,7 +1096,12 @@
       } else if (gameState.status === GAME_STATUS.LEVEL_COMPLETE) {
         drawOverlay(`LEVEL ${gameState.level} COMPLETE`, `Score: ${gameState.score}`, "Click or press Space for Next Level");
       } else if (gameState.status === GAME_STATUS.WIN) {
-        drawOverlay("VICTORY!", `Final Score: ${gameState.score}`, "", true);
+        drawOverlay(
+          "CHAMPION! ALL LEVELS CLEAR",
+          `Final Score: ${gameState.score}  •  Routes: ${gameState.successfulRoutes}  •  Tackles: ${gameState.tackles}`,
+          "",
+          true
+        );
       } else if (gameState.status === GAME_STATUS.LOSS) {
         drawOverlay("GAME OVER", `Final Score: ${gameState.score}`, "", true);
       }
