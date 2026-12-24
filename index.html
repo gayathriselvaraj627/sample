@@ -347,6 +347,11 @@
     }
 
     function resizeCanvas() {
+      if (!document.body.classList.contains("in-game")) {
+        canvas.style.width = "";
+        canvas.style.height = "";
+        return;
+      }
       const scale = Math.min(
         window.innerWidth / LOGICAL_WIDTH,
         window.innerHeight / LOGICAL_HEIGHT
@@ -813,6 +818,8 @@
     }
 
     function startLevel(level) {
+      document.body.classList.add("in-game");
+      resizeCanvas();
       gameState.level = level;
       gameState.levelStartScore = gameState.score;
       gameState.timer = LEVEL_TIME_LIMIT;
@@ -1111,6 +1118,21 @@
     });
     canvas.addEventListener("pointerdown", handleAction);
     window.addEventListener("resize", resizeCanvas);
+    document.getElementById("playBtn").addEventListener("click", startGame);
+    document.getElementById("selectLevelBtn").addEventListener("click", () => {
+      document.getElementById("levelPicker").classList.toggle("open");
+    });
+    document.getElementById("lvl1Btn").addEventListener("click", () => {
+      gameState.score = 0;
+      gameState.retries = 3;
+      startLevel(1);
+    });
+    document.getElementById("lvl2Btn").addEventListener("click", () => {
+      gameState.score = 0;
+      gameState.retries = 3;
+      startLevel(2);
+    });
+
     resizeCanvas();
     requestAnimationFrame(gameLoop);
   </script>
