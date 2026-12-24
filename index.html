@@ -1087,7 +1087,7 @@
       drawTargets();
       drawRoutes();
       drawPlayerSprite(player);
-      defenders.forEach((def, idx) => drawDefenderSprite(def, idx));
+      getActiveDefenders().forEach((def, idx) => drawDefenderSprite(def, idx));
       drawHazards();
       drawFeedback();
 
@@ -1153,6 +1153,11 @@
       gameState.score = 0;
       gameState.retries = 3;
       startLevel(2);
+    });
+    document.getElementById("lvl3Btn").addEventListener("click", () => {
+      gameState.score = 0;
+      gameState.retries = 3;
+      startLevel(3);
     });
 
     resizeCanvas();
